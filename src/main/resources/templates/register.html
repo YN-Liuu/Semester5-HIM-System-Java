@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 医院信息管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-page">
+
+<div class="login-shell">
+
+    <section class="login-brand">
+        <span class="login-brand__tag">HOSPITAL · MIS</span>
+        <span class="login-brand__logo" aria-hidden="true">医</span>
+        <h1 class="login-brand__title">注册系统账号</h1>
+        <p class="login-brand__desc">
+            医生、护士与病人可自助注册账号，注册时需填写与院内档案一致的工号或住院号，
+            以便系统自动关联对应的业务数据。
+        </p>
+        <ul class="login-brand__list">
+            <li>医生使用医生工号注册，可访问诊断与处方模块</li>
+            <li>护士使用护士工号注册，可访问住院、病床与手术模块</li>
+            <li>病人使用住院号注册，仅可查看本人相关数据</li>
+            <li>管理员账号不开放注册，由系统管理员统一分配</li>
+        </ul>
+        <div class="login-brand__illustration" role="img" aria-label="医院实景插图"></div>
+    </section>
+
+    <div class="login-card">
+
+        <div class="login-card__brand">
+            <span class="login-card__logo" aria-hidden="true">医</span>
+            <h2 class="login-card__title">创建账号</h2>
+            <p class="login-card__subtitle">请填写真实工号或住院号，提交后需管理员审核通过方可登录</p>
+        </div>
+
+        <div class="login-alert login-alert--error" th:if="${error}" th:text="${error}">注册失败</div>
+
+        <form class="login-form" th:action="@{/register}" method="post">
+            <label class="login-field">
+                <span class="login-field__label">用户名</span>
+                <input class="login-field__input" type="text" name="username"
+                       th:value="${username}" autocomplete="username"
+                       placeholder="3-20 位字母、数字或下划线" required autofocus>
+            </label>
+            <label class="login-field">
+                <span class="login-field__label">密码</span>
+                <input class="login-field__input" type="password" name="password"
+                       autocomplete="new-password" placeholder="6-32 位，需包含字母和数字" required>
+            </label>
+            <label class="login-field">
+                <span class="login-field__label">确认密码</span>
+                <input class="login-field__input" type="password" name="confirmPassword"
+                       autocomplete="new-password" placeholder="请再次输入密码" required>
+            </label>
+            <label class="login-field">
+                <span class="login-field__label">注册角色</span>
+                <select class="login-field__input login-field__input--select" name="role" required>
+                    <option value="DOCTOR" th:selected="${role == 'DOCTOR'}">医生</option>
+                    <option value="NURSE" th:selected="${role == 'NURSE'}">护士</option>
+                    <option value="PATIENT" th:selected="${role == 'PATIENT' or role == null}">病人</option>
+                </select>
+            </label>
+            <label class="login-field">
+                <span class="login-field__label">工号 / 住院号</span>
+                <input class="login-field__input" type="text" name="businessId"
+                       th:value="${businessId}" placeholder="医生、护士填工号，病人填住院号" required>
+            </label>
+            <button class="login-submit" type="submit">注册</button>
+        </form>
+
+        <p class="login-switch">
+            已有账号？<a th:href="@{/login}">返回登录</a>
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

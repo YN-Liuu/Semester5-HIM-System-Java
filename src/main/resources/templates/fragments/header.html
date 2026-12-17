@@ -11,6 +11,10 @@
     <div class="app-header__user" th:if="${session.LOGIN_USER != null}">
         <span class="app-header__welcome">当前用户：</span>
         <span class="app-header__username" th:text="${session.LOGIN_USER.username}">username</span>
+        <span class="app-header__role"
+              th:text="${session.LOGIN_USER.role == 'ADMIN'} ? '管理员'
+                     : (${session.LOGIN_USER.role == 'DOCTOR'} ? '医生'
+                     : (${session.LOGIN_USER.role == 'NURSE'} ? '护士' : '病人'))">管理员</span>
         <form class="app-header__logout" th:action="@{/logout}" method="post">
             <button type="submit">退出登录</button>
         </form>

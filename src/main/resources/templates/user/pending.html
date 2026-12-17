@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>账号审核</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">账号审核</h1>
+            <p class="page-head__desc">
+                待审核 <span th:text="${#lists.size(accounts)}">0</span> 个账号，审核通过后用户方可登录
+            </p>
+        </div>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>用户名</th>
+                <th>角色</th>
+                <th>业务编号</th>
+                <th>注册时间</th>
+                <th class="data-table__actions">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="account : ${accounts}">
+                <td th:text="${account.username}">doctor001</td>
+                <td th:text="${account.role == 'DOCTOR' ? '医生'
+                              : (account.role == 'NURSE' ? '护士' : '病人')}">医生</td>
+                <td th:text="${account.role == 'DOCTOR' ? account.doctorNo
+                              : (account.role == 'NURSE' ? account.nurseNo : account.admissionNo)}">D001</td>
+                <td th:text="${account.createdAt != null
+                              ? #temporals.format(account.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">2026-12-17 10:00</td>
+                <td class="data-table__actions">
+                    <form class="inline-form" method="post"
+                          th:action="@{/users/{id}/approve(id=${account.id})}">
+                        <button class="btn btn--link" type="submit">审核通过</button>
+                    </form>
+                    <form class="inline-form" method="post"
+                          th:action="@{/users/{id}/reject(id=${account.id})}"
+                          onsubmit="return confirm('确认拒绝并删除该注册申请吗？删除后用户名与业务编号将释放。');">
+                        <button class="btn btn--link btn--danger" type="submit">拒绝申请</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(accounts)}">
+                <td colspan="5" class="empty-state">当前没有待审核的注册申请</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</div>
+</body>
+</html>

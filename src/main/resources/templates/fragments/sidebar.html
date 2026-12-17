@@ -5,6 +5,7 @@
 <!-- 左侧菜单：已开发模块为链接，未开发模块保持不可点击 -->
 <aside class="app-sidebar" th:fragment="sidebar">
     <nav class="app-nav">
+        <div class="app-nav__label">功能菜单</div>
         <a class="app-nav__item"
            th:classappend="${activeMenu == null} ? ' is-active'"
            th:href="@{/}">
@@ -106,6 +107,14 @@
            th:href="@{/prescriptions}">
             <span class="app-nav__dot"></span>
             <span class="app-nav__text">处方管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and session.LOGIN_USER.role == 'ADMIN'}"
+           th:classappend="${activeMenu == 'users'} ? ' is-active'"
+           th:href="@{/users/pending}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">账号审核</span>
         </a>
     </nav>
 </aside>

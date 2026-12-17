@@ -9,23 +9,101 @@
 <body>
 <div layout:fragment="content">
 
-    <section class="page-head">
-        <h1 class="page-head__title">医院信息管理系统</h1>
-        <p class="page-head__desc">欢迎使用医院信息管理系统，请从左侧菜单进入各功能模块。</p>
+    <section class="workbench">
+        <div>
+            <h1 class="workbench__title">医院信息管理系统</h1>
+            <p class="workbench__desc">欢迎回来，请选择下方功能入口或使用左侧菜单进入对应模块。</p>
+        </div>
+        <div class="workbench__meta" th:if="${session.LOGIN_USER != null}">
+            <span>当前登录</span>
+            <span class="app-header__username" th:text="${session.LOGIN_USER.username}">username</span>
+            <span class="app-header__role"
+                  th:text="${session.LOGIN_USER.role == 'ADMIN'} ? '管理员'
+                         : (${session.LOGIN_USER.role == 'DOCTOR'} ? '医生'
+                         : (${session.LOGIN_USER.role == 'NURSE'} ? '护士' : '病人'))">管理员</span>
+            <span class="text-muted" th:if="${session.LOGIN_USER.businessId != null}"
+                  th:text="${'编号 ' + session.LOGIN_USER.businessId}">编号 D001</span>
+        </div>
     </section>
 
-    <section class="card">
-        <h2 class="card__title">系统建设状态</h2>
-        <ul class="status-list">
-            <li class="status-list__item is-done">数据库结构设计完成，共 11 张表</li>
-            <li class="status-list__item is-done">建库脚本与初始化数据已通过验证</li>
-            <li class="status-list__item is-done">Spring Boot 项目与基础配置已完成</li>
-            <li class="status-list__item is-done">实体、Mapper、Service 分层已建立</li>
-            <li class="status-list__item is-done">登录、退出与四种角色的权限管理已完成</li>
-            <li class="status-list__item is-done">公共页面布局与角色侧栏已完成</li>
-            <li class="status-list__item is-done">十一个业务模块的页面与接口已完成</li>
-        </ul>
+    <section class="page-head" style="margin-top: 22px;">
+        <h2 class="page-head__title" style="font-size: 16px;">功能入口</h2>
+        <p class="page-head__desc">仅展示当前角色可以访问的模块。</p>
     </section>
+
+    <div class="quick-grid" th:if="${session.LOGIN_USER != null}">
+        <a class="quick-card" th:href="@{/patients}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'
+                    or session.LOGIN_USER.role == 'NURSE'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>住院管理</h3>
+            <p class="quick-card__desc">患者入院登记、床位分配、转床与出院办理。</p>
+        </a>
+        <a class="quick-card" th:href="@{/doctors}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'
+                    or session.LOGIN_USER.role == 'NURSE'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>医生管理</h3>
+            <p class="quick-card__desc">医生基本信息与职称维护。</p>
+        </a>
+        <a class="quick-card" th:href="@{/nurses}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'
+                    or session.LOGIN_USER.role == 'NURSE'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>护士管理</h3>
+            <p class="quick-card__desc">护士基本信息与固定手术室归属。</p>
+        </a>
+        <a class="quick-card" th:href="@{/beds}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'
+                    or session.LOGIN_USER.role == 'NURSE'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>病床管理</h3>
+            <p class="quick-card__desc">病床信息与床位占用状态查看。</p>
+        </a>
+        <a class="quick-card" th:href="@{/operating-rooms}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'
+                    or session.LOGIN_USER.role == 'NURSE'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>手术室管理</h3>
+            <p class="quick-card__desc">手术室编号与类型维护。</p>
+        </a>
+        <a class="quick-card" th:href="@{/surgeries}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'
+                    or session.LOGIN_USER.role == 'NURSE'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>手术管理</h3>
+            <p class="quick-card__desc">手术安排、主刀医生与手术费用。</p>
+        </a>
+        <a class="quick-card" th:href="@{/assistances}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'
+                    or session.LOGIN_USER.role == 'NURSE'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>手术协助管理</h3>
+            <p class="quick-card__desc">协助医生与协助护士记录维护。</p>
+        </a>
+        <a class="quick-card" th:href="@{/diagnoses}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>诊断管理</h3>
+            <p class="quick-card__desc">诊断书开具与诊断结论查询。</p>
+        </a>
+        <a class="quick-card" th:href="@{/receipts}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>收费管理</h3>
+            <p class="quick-card__desc">收费项目登记与收费记录查询。</p>
+        </a>
+        <a class="quick-card" th:href="@{/prescriptions}"
+           th:if="${session.LOGIN_USER.role == 'ADMIN'
+                    or session.LOGIN_USER.role == 'DOCTOR'}">
+            <h3 class="quick-card__title"><span class="quick-card__bar"></span>处方管理</h3>
+            <p class="quick-card__desc">处方药品明细维护与查询。</p>
+        </a>
+    </div>
+
+    <p class="text-muted"
+       th:if="${session.LOGIN_USER != null and session.LOGIN_USER.role == 'PATIENT'}">
+        当前角色仅可访问工作台，业务功能暂未对病人账号开放。
+    </p>
 
 </div>
 </body>

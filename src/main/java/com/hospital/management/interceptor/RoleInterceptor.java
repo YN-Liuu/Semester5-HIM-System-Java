@@ -25,6 +25,7 @@ public class RoleInterceptor implements HandlerInterceptor {
      */
     public static final List<String> PUBLIC_PATHS = List.of(
             "/login",
+            "/register",
             "/logout",
             "/403",
             "/css/**",
@@ -65,7 +66,9 @@ public class RoleInterceptor implements HandlerInterceptor {
             Map.entry("/diagnoses/**", Set.of("ADMIN", "DOCTOR")),
             Map.entry("/receipts/**", Set.of("ADMIN")),
             Map.entry("/prescriptions/manage/**", Set.of("ADMIN")),
-            Map.entry("/prescriptions/**", Set.of("ADMIN", "DOCTOR"))
+            Map.entry("/prescriptions/**", Set.of("ADMIN", "DOCTOR")),
+            // 账号审核：仅管理员可见可操作
+            Map.entry("/users/**", Set.of("ADMIN"))
     );
 
     private static final AntPathMatcher MATCHER = new AntPathMatcher();

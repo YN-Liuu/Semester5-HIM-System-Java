@@ -8,31 +8,57 @@
 </head>
 <body class="login-page">
 
-<div class="login-card">
+<div class="login-shell">
 
-    <div class="login-card__brand">
-        <span class="login-card__logo" aria-hidden="true">医</span>
-        <h1 class="login-card__title">医院信息管理系统</h1>
-        <p class="login-card__subtitle">请使用系统账号登录</p>
+    <section class="login-brand">
+        <span class="login-brand__tag">HOSPITAL · MIS</span>
+        <span class="login-brand__logo" aria-hidden="true">医</span>
+        <h1 class="login-brand__title">医院信息管理系统</h1>
+        <p class="login-brand__desc">
+            面向医院日常业务的信息管理平台，覆盖患者住院、手术安排、
+            诊断开具、收费登记与处方明细等核心环节。
+        </p>
+        <ul class="login-brand__list">
+            <li>患者入院、分床、转床与出院全流程管理</li>
+            <li>手术安排与手术协助人员记录</li>
+            <li>诊断、收费与处方数据统一管理</li>
+            <li>管理员、医生、护士、病人四种角色分级授权</li>
+        </ul>
+        <div class="login-brand__illustration" role="img" aria-label="医院实景插图"></div>
+    </section>
+
+    <div class="login-card">
+
+        <div class="login-card__brand">
+            <span class="login-card__logo" aria-hidden="true">医</span>
+            <h2 class="login-card__title">账号登录</h2>
+            <p class="login-card__subtitle">请使用系统账号登录后访问业务功能</p>
+        </div>
+
+        <div class="login-alert login-alert--error" th:if="${param.error}">用户名或密码错误</div>
+        <div class="login-alert login-alert--error" th:if="${param.disabled}">账号待审核或已停用，请联系管理员</div>
+        <div class="login-alert login-alert--success" th:if="${param.logout}">已安全退出登录</div>
+        <div class="login-alert login-alert--success" th:if="${param.registered}">注册成功，请等待管理员审核通过后再登录</div>
+
+        <form class="login-form" th:action="@{/login}" method="post">
+            <label class="login-field">
+                <span class="login-field__label">用户名</span>
+                <input class="login-field__input" type="text" name="username"
+                       autocomplete="username" required autofocus>
+            </label>
+            <label class="login-field">
+                <span class="login-field__label">密码</span>
+                <input class="login-field__input" type="password" name="password"
+                       autocomplete="current-password" required>
+            </label>
+            <button class="login-submit" type="submit">登录</button>
+        </form>
+
+        <p class="login-switch">
+            还没有账号？<a th:href="@{/register}">立即注册</a>
+        </p>
+
     </div>
-
-    <div class="login-alert login-alert--error" th:if="${param.error}">用户名或密码错误</div>
-    <div class="login-alert login-alert--error" th:if="${param.disabled}">账号已停用，请联系管理员</div>
-    <div class="login-alert login-alert--success" th:if="${param.logout}">已安全退出登录</div>
-
-    <form class="login-form" th:action="@{/login}" method="post">
-        <label class="login-field">
-            <span class="login-field__label">用户名</span>
-            <input class="login-field__input" type="text" name="username"
-                   autocomplete="username" required autofocus>
-        </label>
-        <label class="login-field">
-            <span class="login-field__label">密码</span>
-            <input class="login-field__input" type="password" name="password"
-                   autocomplete="current-password" required>
-        </label>
-        <button class="login-submit" type="submit">登录</button>
-    </form>
 
 </div>
 
