@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- 顶部导航：系统标识 + 当前登录用户 -->
+<header class="app-header" th:fragment="header">
+    <div class="app-header__brand">
+        <span class="app-header__logo" aria-hidden="true">医</span>
+        <span class="app-header__title">医院信息管理系统</span>
+    </div>
+    <div class="app-header__user" th:if="${session.LOGIN_USER != null}">
+        <span class="app-header__welcome">当前用户：</span>
+        <span class="app-header__username" th:text="${session.LOGIN_USER.username}">username</span>
+        <form class="app-header__logout" th:action="@{/logout}" method="post">
+            <button type="submit">退出登录</button>
+        </form>
+    </div>
+</header>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${patientMode == 'create'} ? '入院登记' : '修改患者信息'">患者</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head">
+        <h1 class="page-head__title"
+            th:text="${patientMode == 'create'} ? '入院登记' : '修改患者信息'">入院登记</h1>
+        <p class="page-head__desc">
+            <span th:if="${patientMode == 'create'}">住院号由系统自动生成，无需填写；床位可暂不分配。</span>
+            <span th:if="${patientMode == 'edit'}">仅可修改姓名、性别与家庭地址，床位与住院日期请使用病床相关操作。</span>
+        </p>
+    </section>
+
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card form-card">
+        <form th:action="${patientMode == 'create'} ? @{/patients/manage/save} : @{/patients/manage/edit}"
+              method="post">
+
+            <input type="hidden" name="admissionNo" th:if="${patientMode == 'edit'}"
+                   th:value="${patient.admissionNo}">
+
+            <label class="form-field">
+                <span class="form-field__label">姓名 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="name" maxlength="50" required
+                       th:value="${patient.name}">
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">性别 <em class="required">*</em></span>
+                <select class="form-field__input" name="gender" required>
+                    <option value="M" th:selected="${patient.gender == 'M'}">男</option>
+                    <option value="F" th:selected="${patient.gender == 'F'}">女</option>
+                </select>
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">家庭地址</span>
+                <input class="form-field__input" type="text" name="address" maxlength="200"
+                       placeholder="可不填写" th:value="${patient.address}">
+            </label>
+
+            <label class="form-field" th:if="${patientMode == 'create'}">
+                <span class="form-field__label">入院日期 <em class="required">*</em></span>
+                <input class="form-field__input" type="date" name="admissionDate" required
+                       th:value="${admissionDateValue}">
+            </label>
+
+            <label class="form-field" th:if="${patientMode == 'create'}">
+                <span class="form-field__label">分配床位</span>
+                <select class="form-field__input" name="bedId">
+                    <option value="" th:selected="${patient.bedId == null}">暂不分配床位</option>
+                    <option th:each="bed : ${vacantBeds}"
+                            th:value="${bed.bedId}"
+                            th:selected="${patient.bedId != null and patient.bedId == bed.bedId}"
+                            th:text="${bed.wardNo + ' 病区 · ' + bed.bedNo + ' 床（' + bed.bedId + '）'}">
+                        301 病区 · 1 床（301-1）
+                    </option>
+                </select>
+                <p class="form-field__hint">仅列出当前空闲床位；页面显示空闲不代表一定能抢占成功，以提交结果为准。</p>
+            </label>
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit"
+                        th:text="${patientMode == 'create'} ? '确认入院' : '保存修改'">确认入院</button>
+                <a class="btn btn--ghost" th:href="@{/patients}">返回列表</a>
+            </div>
+        </form>
+    </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>手术协助管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">手术协助管理</h1>
+            <p class="page-head__desc">共 <span th:text="${#lists.size(assistances)}">0</span> 条协助记录</p>
+        </div>
+        <a class="btn btn--primary" th:if="${canManage}" th:href="@{/assistances/manage/new}">新增协助</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card">
+        <form method="get" th:action="@{/assistances}" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+            <label class="form-field" style="margin-bottom:0;flex:1 1 200px;">
+                <span class="form-field__label">手术编号</span>
+                <input class="form-field__input" type="text" name="surgeryNo"
+                       th:value="${surgeryNoFilter}" placeholder="输入手术编号筛选">
+            </label>
+            <label class="form-field" style="margin-bottom:0;flex:0 0 160px;">
+                <span class="form-field__label">人员类型</span>
+                <select class="form-field__input" name="assistantType">
+                    <option value="" th:selected="${assistantTypeFilter == null}">全部</option>
+                    <option value="doctor" th:selected="${assistantTypeFilter == 'doctor'}">医生</option>
+                    <option value="nurse" th:selected="${assistantTypeFilter == 'nurse'}">护士</option>
+                </select>
+            </label>
+            <button class="btn btn--primary" type="submit" style="flex:0 0 auto;">筛选</button>
+            <a class="btn btn--ghost" th:href="@{/assistances}" style="flex:0 0 auto;">重置</a>
+        </form>
+    </section>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>协助编号</th>
+                <th>手术编号及信息</th>
+                <th>协助人员</th>
+                <th>人员类型</th>
+                <th>协助角色</th>
+                <th class="data-table__actions" th:if="${canManage}">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assist : ${assistances}">
+                <td th:text="${assist.assistanceNo}">A0001</td>
+                <td>
+                    <a th:href="@{/surgeries/{no}(no=${assist.surgeryNo})}"
+                       th:text="${surgeryLabels[assist.surgeryNo] != null}
+                                ? ${surgeryLabels[assist.surgeryNo]}
+                                : ${assist.surgeryNo}">
+                        阑尾切除术（S20261202001）
+                    </a>
+                </td>
+                <td>
+                    <span th:if="${assist.doctorNo != null}"
+                          th:text="${doctorLabels[assist.doctorNo] != null}
+                                   ? ${doctorLabels[assist.doctorNo]}
+                                   : ${'未知医生（' + assist.doctorNo + '）'}">
+                        赵敏（D004）
+                    </span>
+                    <span th:if="${assist.nurseNo != null}"
+                          th:text="${nurseLabels[assist.nurseNo] != null}
+                                   ? ${nurseLabels[assist.nurseNo]}
+                                   : ${'未知护士（' + assist.nurseNo + '）'}">
+                        周秀兰（N001）
+                    </span>
+                </td>
+                <td th:text="${assist.doctorNo != null} ? '医生' : '护士'">医生</td>
+                <td th:text="${assist.role}">第一助手</td>
+                <td class="data-table__actions" th:if="${canManage}">
+                    <a class="btn btn--link"
+                       th:href="@{/assistances/manage/edit/{no}(no=${assist.assistanceNo})}">编辑</a>
+                    <form class="inline-form" method="post"
+                          th:action="@{/assistances/manage/delete/{no}(no=${assist.assistanceNo})}"
+                          onsubmit="return confirm('确认删除该协助记录吗？不会级联删除手术、医生或护士。');">
+                        <button class="btn btn--link btn--danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(assistances)}">
+                <td colspan="6" class="empty-state">暂无符合条件的协助记录</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <p class="page-head__desc" style="margin:0">
+            说明：医生和护士只能看到本人参与的协助记录；手术详情页中的协助人员信息由本模块维护，仅只读展示。
+        </p>
+    </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>病床管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">病床管理</h1>
+            <p class="page-head__desc">共 <span th:text="${#lists.size(beds)}">0</span> 张病床</p>
+        </div>
+        <a class="btn btn--primary" th:if="${canManage}"
+           th:href="@{/beds/manage/new}">新增病床</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>病床编号</th>
+                <th>病房号</th>
+                <th>床位号</th>
+                <th>病床类型</th>
+                <th>空闲状态</th>
+                <th>负责护士</th>
+                <th>当前在院患者</th>
+                <th class="data-table__actions" th:if="${canManage}">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="bed : ${beds}">
+                <td th:text="${bed.bedId}">301-1</td>
+                <td th:text="${bed.wardNo}">301</td>
+                <td th:text="${bed.bedNo}">1</td>
+                <td>
+                    <span th:if="${bed.type != null and !bed.type.isBlank()}" th:text="${bed.type}">普通床</span>
+                    <span class="text-muted" th:if="${bed.type == null or bed.type.isBlank()}">未填写</span>
+                </td>
+                <td>
+                    <span th:if="${bed.isVacant}">空闲</span>
+                    <span th:if="${!bed.isVacant}">占用</span>
+                </td>
+                <td>
+                    <span class="text-muted" th:if="${bed.nurseNo == null}">未分配</span>
+                    <span th:if="${bed.nurseNo != null and nurseNames.containsKey(bed.nurseNo)}">
+                        <span th:text="${bed.nurseNo}">N001</span>
+                        <span th:text="' · ' + ${nurseNames.get(bed.nurseNo)}"> · 周秀兰</span>
+                    </span>
+                    <span th:if="${bed.nurseNo != null and !nurseNames.containsKey(bed.nurseNo)}"
+                          th:text="'未知护士（' + ${bed.nurseNo} + '）'">未知护士（N00X）</span>
+                </td>
+                <td th:with="patients=${inHospitalByBed.get(bed.bedId)}">
+                    <span class="text-muted" th:if="${patients == null or #lists.isEmpty(patients)}">—</span>
+                    <span th:if="${patients != null and #lists.size(patients) == 1}"
+                          th:text="${patients[0].name}">李明宇</span>
+                    <span th:if="${patients != null and #lists.size(patients) > 1}"
+                          style="color:#C94F4F;font-weight:600"
+                          th:text="'数据异常：' + ${#lists.size(patients)} + ' 名在院患者'">数据异常：2 名在院患者</span>
+                </td>
+                <td class="data-table__actions" th:if="${canManage}">
+                    <a class="btn btn--link"
+                       th:href="@{/beds/manage/edit/{bedId}(bedId=${bed.bedId})}">编辑</a>
+                    <form class="inline-form" method="post"
+                          th:action="@{/beds/manage/delete/{bedId}(bedId=${bed.bedId})}"
+                          onsubmit="return confirm('确认删除该病床吗？');">
+                        <button class="btn btn--link btn--danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(beds)}">
+                <td colspan="8" class="empty-state">暂无病床数据</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <p class="page-head__desc" style="margin-top:16px">
+        说明：患者入住与出院业务尚未实现，当前"空闲状态"暂由初始化数据提供，后续由患者业务统一维护。
+    </p>
+
+</div>
+</body>
+</html>

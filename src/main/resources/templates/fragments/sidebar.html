@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- 左侧菜单：已开发模块为链接，未开发模块保持不可点击 -->
+<aside class="app-sidebar" th:fragment="sidebar">
+    <nav class="app-nav">
+        <a class="app-nav__item"
+           th:classappend="${activeMenu == null} ? ' is-active'"
+           th:href="@{/}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">工作台</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR'
+                         or session.LOGIN_USER.role == 'NURSE')}"
+           th:classappend="${activeMenu == 'patients'} ? ' is-active'"
+           th:href="@{/patients}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">住院管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR'
+                         or session.LOGIN_USER.role == 'NURSE')}"
+           th:classappend="${activeMenu == 'doctors'} ? ' is-active'"
+           th:href="@{/doctors}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">医生管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR'
+                         or session.LOGIN_USER.role == 'NURSE')}"
+           th:classappend="${activeMenu == 'nurses'} ? ' is-active'"
+           th:href="@{/nurses}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">护士管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR'
+                         or session.LOGIN_USER.role == 'NURSE')}"
+           th:classappend="${activeMenu == 'beds'} ? ' is-active'"
+           th:href="@{/beds}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">病床管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR'
+                         or session.LOGIN_USER.role == 'NURSE')}"
+           th:classappend="${activeMenu == 'operating-rooms'} ? ' is-active'"
+           th:href="@{/operating-rooms}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">手术室管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR'
+                         or session.LOGIN_USER.role == 'NURSE')}"
+           th:classappend="${activeMenu == 'surgeries'} ? ' is-active'"
+           th:href="@{/surgeries}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">手术管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR')}"
+           th:classappend="${activeMenu == 'diagnoses'} ? ' is-active'"
+           th:href="@{/diagnoses}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">诊断管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and session.LOGIN_USER.role == 'ADMIN'}"
+           th:classappend="${activeMenu == 'receipts'} ? ' is-active'"
+           th:href="@{/receipts}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">收费管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR'
+                         or session.LOGIN_USER.role == 'NURSE')}"
+           th:classappend="${activeMenu == 'assistances'} ? ' is-active'"
+           th:href="@{/assistances}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">手术协助管理</span>
+        </a>
+        <a class="app-nav__item"
+           th:if="${session.LOGIN_USER != null
+                    and (session.LOGIN_USER.role == 'ADMIN'
+                         or session.LOGIN_USER.role == 'DOCTOR')}"
+           th:classappend="${activeMenu == 'prescriptions'} ? ' is-active'"
+           th:href="@{/prescriptions}">
+            <span class="app-nav__dot"></span>
+            <span class="app-nav__text">处方管理</span>
+        </a>
+    </nav>
+</aside>
+
+</body>
+</html>

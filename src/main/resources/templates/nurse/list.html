@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>护士管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">护士管理</h1>
+            <p class="page-head__desc">共 <span th:text="${#lists.size(nurses)}">0</span> 名护士</p>
+        </div>
+        <a class="btn btn--primary" th:if="${canManage}"
+           th:href="@{/nurses/manage/new}">新增护士</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>护士工号</th>
+                <th>姓名</th>
+                <th>职称</th>
+                <th>固定手术室</th>
+                <th class="data-table__actions" th:if="${canManage}">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="nurse : ${nurses}">
+                <td th:text="${nurse.nurseNo}">N001</td>
+                <td th:text="${nurse.name}">周秀兰</td>
+                <td th:text="${nurse.title}">主任护师</td>
+                <td>
+                    <span class="text-muted" th:if="${nurse.roomNo == null}">未分配</span>
+                    <span th:if="${nurse.roomNo != null and roomTypes.containsKey(nurse.roomNo)}">
+                        <span th:text="${nurse.roomNo}">OR01</span>
+                        <span th:if="${roomTypes.get(nurse.roomNo) != null}"
+                              th:text="' · ' + ${roomTypes.get(nurse.roomNo)}"> · 普通手术室</span>
+                    </span>
+                    <span th:if="${nurse.roomNo != null and !roomTypes.containsKey(nurse.roomNo)}"
+                          th:text="'未知手术室（' + ${nurse.roomNo} + '）'">未知手术室（OR0X）</span>
+                </td>
+                <td class="data-table__actions" th:if="${canManage}">
+                    <a class="btn btn--link"
+                       th:href="@{/nurses/manage/edit/{nurseNo}(nurseNo=${nurse.nurseNo})}">编辑</a>
+                    <form class="inline-form" method="post"
+                          th:action="@{/nurses/manage/delete/{nurseNo}(nurseNo=${nurse.nurseNo})}"
+                          onsubmit="return confirm('确认删除该护士吗？');">
+                        <button class="btn btn--link btn--danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(nurses)}">
+                <td colspan="5" class="empty-state">暂无护士数据</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</div>
+</body>
+</html>

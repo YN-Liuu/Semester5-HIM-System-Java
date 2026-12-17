@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>患者管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">患者管理</h1>
+            <p class="page-head__desc">共 <span th:text="${#lists.size(patients)}">0</span> 条住院记录</p>
+        </div>
+        <a class="btn btn--primary" th:if="${canManage}" th:href="@{/patients/manage/new}">入院登记</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>住院号</th>
+                <th>姓名</th>
+                <th>性别</th>
+                <th>病房</th>
+                <th>床位</th>
+                <th>入院日期</th>
+                <th>出院日期</th>
+                <th>住院状态</th>
+                <th class="data-table__actions">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="patient : ${patients}">
+                <td th:text="${patient.admissionNo}">ZY20261201001</td>
+                <td th:text="${patient.name}">李明宇</td>
+                <td th:text="${patient.gender == 'M'} ? '男' : '女'">男</td>
+                <td>
+                    <span th:if="${patient.wardNo != null}" th:text="${patient.wardNo}">301</span>
+                    <span class="text-muted" th:if="${patient.wardNo == null}">—</span>
+                </td>
+                <td>
+                    <span th:if="${patient.bedId != null}" th:text="${patient.bedId}">301-1</span>
+                    <span class="text-muted" th:if="${patient.bedId == null}">暂未分床</span>
+                </td>
+                <td th:text="${patient.admissionDate}">2026-12-01</td>
+                <td>
+                    <span th:if="${patient.dischargeDate != null}" th:text="${patient.dischargeDate}">2026-12-06</span>
+                    <span class="text-muted" th:if="${patient.dischargeDate == null}">—</span>
+                </td>
+                <td>
+                    <span th:if="${patient.dischargeDate == null}">在院</span>
+                    <span class="text-muted" th:if="${patient.dischargeDate != null}">已出院</span>
+                </td>
+                <td class="data-table__actions">
+                    <a class="btn btn--link"
+                       th:href="@{/patients/{no}(no=${patient.admissionNo})}">详情</a>
+                    <a class="btn btn--link" th:if="${canManage}"
+                       th:href="@{/patients/manage/edit/{no}(no=${patient.admissionNo})}">编辑</a>
+                    <a class="btn btn--link"
+                       th:if="${canManage and patient.dischargeDate == null}"
+                       th:href="@{/patients/{no}(no=${patient.admissionNo})} + '#bed-actions'">分床/转床/出院</a>
+                    <form class="inline-form" th:if="${canManage and patient.dischargeDate != null}" method="post"
+                          th:action="@{/patients/manage/delete/{no}(no=${patient.admissionNo})}"
+                          onsubmit="return confirm('删除后不可恢复，且该住院号可能被后续记录复用。确认删除该住院记录吗？');">
+                        <button class="btn btn--link btn--danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(patients)}">
+                <td colspan="9" class="empty-state">暂无符合条件的住院记录</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE">医院信息管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+<main class="app-main">
+    <div layout:fragment="content">
+        <!-- 各页面内容插槽，由内容页通过 layout:fragment="content" 覆盖 -->
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="'收费详情 ' + ${receipt.receiptNo}">收费详情</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">收费详情</h1>
+            <p class="page-head__desc">
+                收据编号 <span th:text="${receipt.receiptNo}">R20261201001</span>
+            </p>
+        </div>
+        <a class="btn btn--ghost" th:href="@{/receipts}">返回列表</a>
+    </section>
+
+    <section class="card">
+        <table class="data-table">
+            <tbody>
+            <tr>
+                <th>收据编号</th>
+                <td th:text="${receipt.receiptNo}">R20261201001</td>
+            </tr>
+            <tr>
+                <th>收费项目</th>
+                <td th:text="${receipt.item}">住院预交金</td>
+            </tr>
+            <tr>
+                <th>金额</th>
+                <td th:text="'￥' + ${#numbers.formatDecimal(receipt.amount, 1, 2)}">￥5000.00</td>
+            </tr>
+            <tr>
+                <th>收款员</th>
+                <td th:text="${receipt.cashier}">admin</td>
+            </tr>
+            <tr>
+                <th>收款日期</th>
+                <td th:text="${#temporals.format(receipt.payDate, 'yyyy-MM-dd')}">2026-12-01</td>
+            </tr>
+            <tr>
+                <th>患者</th>
+                <td>
+                    <span th:if="${patient != null}" th:text="${patient.name}">李明宇</span>
+                    <span class="text-muted" th:if="${patient == null}">未知患者</span>
+                </td>
+            </tr>
+            <tr>
+                <th>住院号</th>
+                <td th:text="${receipt.admissionNo}">ZY20261201001</td>
+            </tr>
+            <tr>
+                <th>患者状态</th>
+                <td>
+                    <span th:if="${patient != null}"
+                          th:text="${patient.dischargeDate == null ? '在院' : '已出院'}">在院</span>
+                    <span class="text-muted" th:if="${patient == null}">未知</span>
+                </td>
+            </tr>
+            <tr>
+                <th>入院日期</th>
+                <td>
+                    <span th:if="${patient != null}"
+                          th:text="${#temporals.format(patient.admissionDate, 'yyyy-MM-dd')}">
+                        2026-12-01
+                    </span>
+                    <span class="text-muted" th:if="${patient == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>出院日期</th>
+                <td>
+                    <span th:if="${patient != null and patient.dischargeDate != null}"
+                          th:text="${#temporals.format(patient.dischargeDate, 'yyyy-MM-dd')}">
+                        2026-12-06
+                    </span>
+                    <span class="text-muted"
+                          th:if="${patient != null and patient.dischargeDate == null}">尚未出院</span>
+                    <span class="text-muted" th:if="${patient == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>创建时间</th>
+                <td>
+                    <span th:if="${receipt.createdAt != null}"
+                          th:text="${#temporals.format(receipt.createdAt, 'yyyy-MM-dd HH:mm:ss')}">
+                        2026-12-17 08:12:30
+                    </span>
+                    <span class="text-muted" th:if="${receipt.createdAt == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>更新时间</th>
+                <td>
+                    <span th:if="${receipt.updatedAt != null}"
+                          th:text="${#temporals.format(receipt.updatedAt, 'yyyy-MM-dd HH:mm:ss')}">
+                        2026-12-17 08:12:30
+                    </span>
+                    <span class="text-muted" th:if="${receipt.updatedAt == null}">—</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</div>
+</body>
+</html>

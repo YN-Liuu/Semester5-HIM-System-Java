@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${prescriptionMode == 'create'} ? '新增处方明细' : '编辑处方明细'">处方明细</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head">
+        <h1 class="page-head__title"
+            th:text="${prescriptionMode == 'create'} ? '新增处方明细' : '编辑处方明细'">新增处方明细</h1>
+        <p class="page-head__desc">
+            <span th:if="${prescriptionMode == 'create'}">
+                一条记录代表一张处方中的一种药品；同一处方编号可新增多条不同药品明细，
+                但相同药品与规格不能重复。
+            </span>
+            <span th:if="${prescriptionMode == 'edit'}">
+                处方编号、患者与开方医生不可修改，仅可调整药品名称、规格、数量与金额。
+            </span>
+        </p>
+    </section>
+
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card form-card">
+        <form th:action="${prescriptionMode == 'create'}
+                         ? @{/prescriptions/manage}
+                         : @{/prescriptions/manage/{id}(id=${prescription.id})}"
+              method="post">
+
+            <!-- 新增：可录入处方编号、患者、医生 -->
+            <div th:if="${prescriptionMode == 'create'}">
+                <label class="form-field">
+                    <span class="form-field__label">处方编号 <em class="required">*</em></span>
+                    <input class="form-field__input" type="text" name="prescriptionNo" maxlength="20" required
+                           placeholder="例如 RX20261217001"
+                           th:value="${prescription.prescriptionNo}">
+                    <p class="form-field__hint">由管理员手工填写，同一编号可继续新增其他药品明细。</p>
+                </label>
+
+                <label class="form-field">
+                    <span class="form-field__label">患者 <em class="required">*</em></span>
+                    <select class="form-field__input" name="admissionNo" required>
+                        <option value="">请选择患者住院记录</option>
+                        <option th:each="patient : ${patients}"
+                                th:value="${patient.admissionNo}"
+                                th:selected="${prescription.admissionNo != null and prescription.admissionNo == patient.admissionNo}"
+                                th:text="${patient.name + '（' + patient.admissionNo + '，'
+                                          + (patient.dischargeDate == null ? '在院' : '已出院') + '）'}">
+                        </option>
+                    </select>
+                </label>
+
+                <label class="form-field">
+                    <span class="form-field__label">开方医生 <em class="required">*</em></span>
+                    <select class="form-field__input" name="doctorNo" required>
+                        <option value="">请选择医生</option>
+                        <option th:each="doctor : ${doctors}"
+                                th:value="${doctor.doctorNo}"
+                                th:selected="${prescription.doctorNo != null and prescription.doctorNo == doctor.doctorNo}"
+                                th:text="${doctor.name + '（' + doctor.doctorNo + '，' + doctor.title + '）'}">
+                        </option>
+                    </select>
+                </label>
+            </div>
+
+            <!-- 编辑：处方编号、患者、医生只读展示 -->
+            <div th:if="${prescriptionMode == 'edit'}">
+                <div class="form-field">
+                    <span class="form-field__label">处方编号</span>
+                    <input class="form-field__input" type="text" readonly
+                           th:value="${prescription.prescriptionNo}">
+                    <p class="form-field__hint">处方编号不可修改</p>
+                </div>
+
+                <div class="form-field">
+                    <span class="form-field__label">患者</span>
+                    <div class="form-field__input" style="background:#f8fafc;">
+                        <span th:if="${selectedPatient != null}"
+                              th:text="${selectedPatient.name + '（' + selectedPatient.admissionNo + '，'
+                                        + (selectedPatient.dischargeDate == null ? '在院' : '已出院') + '）'}">
+                            李明宇（ZY20261201001，在院）
+                        </span>
+                        <span class="text-muted" th:if="${selectedPatient == null}"
+                              th:text="${'未知患者（' + prescription.admissionNo + '）'}">未知患者</span>
+                    </div>
+                    <p class="form-field__hint">患者关联不可修改</p>
+                </div>
+
+                <div class="form-field">
+                    <span class="form-field__label">开方医生</span>
+                    <div class="form-field__input" style="background:#f8fafc;">
+                        <span th:if="${selectedDoctor != null}"
+                              th:text="${selectedDoctor.name + '（' + selectedDoctor.doctorNo + '，'
+                                        + selectedDoctor.title + '）'}">
+                            王志强（D003，主治医师）
+                        </span>
+                        <span class="text-muted" th:if="${selectedDoctor == null}"
+                              th:text="${'未知医生（' + prescription.doctorNo + '）'}">未知医生</span>
+                    </div>
+                    <p class="form-field__hint">医生关联不可修改</p>
+                </div>
+            </div>
+
+            <label class="form-field">
+                <span class="form-field__label">药品名称 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="drugName" maxlength="100" required
+                       placeholder="例如：头孢呋辛酯片"
+                       th:value="${prescription.drugName}">
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">规格</span>
+                <input class="form-field__input" type="text" name="spec" maxlength="100"
+                       placeholder="例如：0.25g×12片/盒，可留空"
+                       th:value="${prescription.spec}">
+                <p class="form-field__hint">允许为空；留空按空字符串保存。</p>
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">数量 <em class="required">*</em></span>
+                <input class="form-field__input" type="number" name="quantity" min="1" step="1" required
+                       placeholder="1"
+                       th:value="${quantityValue}">
+                <p class="form-field__hint">必须为正整数。</p>
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">金额 <em class="required">*</em></span>
+                <input class="form-field__input" type="number" name="cost" min="0" step="0.01" required
+                       placeholder="0.00"
+                       th:value="${costValue}">
+                <p class="form-field__hint">不允许为负，最多两位小数。</p>
+            </label>
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit"
+                        th:text="${prescriptionMode == 'create'} ? '确认新增' : '保存修改'">保存</button>
+                <a class="btn btn--ghost" th:if="${prescriptionMode == 'create'}"
+                   th:href="@{/prescriptions}">取消</a>
+                <a class="btn btn--ghost" th:if="${prescriptionMode == 'edit'}"
+                   th:href="@{/prescriptions/{id}(id=${prescription.id})}">取消</a>
+            </div>
+        </form>
+    </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>手术管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">手术管理</h1>
+            <p class="page-head__desc">共 <span th:text="${#lists.size(surgeries)}">0</span> 台手术记录</p>
+        </div>
+        <a class="btn btn--primary" th:if="${canManage}" th:href="@{/surgeries/manage/new}">新增手术</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>手术编号</th>
+                <th>手术类型</th>
+                <th>手术日期</th>
+                <th>开始时间</th>
+                <th>手术费用</th>
+                <th>手术室</th>
+                <th>主刀医生</th>
+                <th>患者住院号</th>
+                <th class="data-table__actions">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="surgery : ${surgeries}">
+                <td th:text="${surgery.surgeryNo}">S20261202001</td>
+                <td th:text="${surgery.type}">阑尾切除术</td>
+                <td th:text="${surgery.surgeryDate}">2026-12-02</td>
+                <td>
+                    <span th:if="${surgery.startTime != null}"
+                          th:text="${#temporals.format(surgery.startTime, 'HH:mm')}">09:00</span>
+                    <span class="text-muted" th:if="${surgery.startTime == null}">未填写</span>
+                </td>
+                <td th:text="${#numbers.formatDecimal(surgery.cost, 1, 2)}">6800.00</td>
+                <td th:text="${surgery.roomNo}">OR01</td>
+                <td th:text="${surgery.doctorNo}">D003</td>
+                <td th:text="${surgery.admissionNo}">ZY20261201001</td>
+                <td class="data-table__actions">
+                    <a class="btn btn--link"
+                       th:href="@{/surgeries/{no}(no=${surgery.surgeryNo})}">详情</a>
+                    <a class="btn btn--link" th:if="${canManage}"
+                       th:href="@{/surgeries/manage/edit/{no}(no=${surgery.surgeryNo})}">编辑</a>
+                    <form class="inline-form" th:if="${canManage}" method="post"
+                          th:action="@{/surgeries/manage/delete/{no}(no=${surgery.surgeryNo})}"
+                          onsubmit="return confirm('确认删除该手术记录吗？若存在协助记录将无法删除。');">
+                        <button class="btn btn--link btn--danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(surgeries)}">
+                <td colspan="9" class="empty-state">暂无可查看的手术记录</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <p class="page-head__desc">
+            说明：系统只检测“同一手术室或同一主刀医生在同一天、同一开始时间”的冲突；
+            未填写开始时间的手术不参与冲突检查；
+            由于数据库未记录手术结束时间，系统<b>不检查手术持续时长与时间区间重叠</b>。
+        </p>
+    </section>
+
+</div>
+</body>
+</html>

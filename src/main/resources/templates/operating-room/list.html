@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>手术室管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">手术室管理</h1>
+            <p class="page-head__desc">共 <span th:text="${#lists.size(rooms)}">0</span> 间手术室</p>
+        </div>
+        <a class="btn btn--primary" th:if="${canManage}"
+           th:href="@{/operating-rooms/manage/new}">新增手术室</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>手术室编号</th>
+                <th>手术室类型</th>
+                <th class="data-table__actions" th:if="${canManage}">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="room : ${rooms}">
+                <td th:text="${room.roomNo}">R001</td>
+                <td>
+                    <span th:if="${room.type != null and !room.type.isBlank()}" th:text="${room.type}">普通手术室</span>
+                    <span class="text-muted" th:if="${room.type == null or room.type.isBlank()}">未填写</span>
+                </td>
+                <td class="data-table__actions" th:if="${canManage}">
+                    <a class="btn btn--link"
+                       th:href="@{/operating-rooms/manage/edit/{roomNo}(roomNo=${room.roomNo})}">编辑</a>
+                    <form class="inline-form" method="post"
+                          th:action="@{/operating-rooms/manage/delete/{roomNo}(roomNo=${room.roomNo})}"
+                          onsubmit="return confirm('确认删除该手术室吗？');">
+                        <button class="btn btn--link btn--danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(rooms)}">
+                <td colspan="3" class="empty-state">暂无手术室数据</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</div>
+</body>
+</html>

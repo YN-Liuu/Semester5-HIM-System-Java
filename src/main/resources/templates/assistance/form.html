@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${formMode == 'create'} ? '新增手术协助' : '编辑手术协助'">手术协助</title>
+</head>
+<body>
+<div layout:fragment="content"
+     th:with="isCreate=${formMode == 'create'},
+              effectiveType=${assistantType == 'nurse' ? 'nurse' : 'doctor'}">
+
+    <section class="page-head">
+        <h1 class="page-head__title"
+            th:text="${isCreate} ? '新增手术协助' : '编辑手术协助'">新增手术协助</h1>
+        <p class="page-head__desc">
+            <span th:if="${isCreate}">协助编号由管理员手工输入；一条记录只能关联一名医生或一名护士，二者不可同时填写。</span>
+            <span th:if="${!isCreate}">仅可修改协助角色，手术与协助人员不可更换。</span>
+        </p>
+    </section>
+
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card form-card">
+        <form th:action="${isCreate} ? @{/assistances/manage/save} : @{/assistances/manage/edit}"
+              method="post">
+
+            <!-- 协助编号 -->
+            <label class="form-field">
+                <span class="form-field__label">协助编号 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="assistanceNo" maxlength="20" required
+                       th:value="${assistance.assistanceNo}"
+                       th:readonly="${!isCreate}">
+                <p class="form-field__hint" th:if="${isCreate}">请输入协助编号，最长 20 个字符，不可重复。</p>
+                <p class="form-field__hint" th:if="${!isCreate}">协助编号不可修改。</p>
+            </label>
+
+            <!-- 手术 -->
+            <label class="form-field" th:if="${isCreate}">
+                <span class="form-field__label">手术 <em class="required">*</em></span>
+                <select class="form-field__input" name="surgeryNo" required>
+                    <option value="">请选择手术</option>
+                    <option th:each="surgery : ${surgeries}"
+                            th:value="${surgery.surgeryNo}"
+                            th:selected="${surgery.surgeryNo == assistance.surgeryNo}"
+                            th:text="${surgery.type + '（' + surgery.surgeryNo + '）'}">
+                        阑尾切除术（S20261202001）
+                    </option>
+                </select>
+            </label>
+            <label class="form-field" th:if="${!isCreate}">
+                <span class="form-field__label">手术</span>
+                <input class="form-field__input" type="text" readonly
+                       th:value="${assistance.surgeryNo}">
+                <p class="form-field__hint">手术不可更换。</p>
+            </label>
+
+            <!-- 人员类型 -->
+            <label class="form-field" th:if="${isCreate}">
+                <span class="form-field__label">人员类型 <em class="required">*</em></span>
+                <select class="form-field__input" name="assistantType" id="assistant-type" required
+                        th:onchange="toggleAssistantType(this.value)">
+                    <option value="doctor" th:selected="${effectiveType == 'doctor'}">医生</option>
+                    <option value="nurse" th:selected="${effectiveType == 'nurse'}">护士</option>
+                </select>
+                <p class="form-field__hint">医生角色：第一助手、第二助手；护士角色：器械护士、巡回护士。</p>
+            </label>
+            <label class="form-field" th:if="${!isCreate}">
+                <span class="form-field__label">人员类型</span>
+                <input class="form-field__input" type="text" readonly
+                       th:value="${assistantType == 'doctor' ? '医生' : '护士'}">
+                <p class="form-field__hint">人员类型不可更换。</p>
+            </label>
+
+            <!-- 协助人员（新增：根据类型切换医生/护士下拉） -->
+            <label class="form-field" th:if="${isCreate}" id="doctor-personnel-group"
+                   th:style="${effectiveType == 'doctor'} ? '' : 'display:none'">
+                <span class="form-field__label">协助医生 <em class="required">*</em></span>
+                <select class="form-field__input" name="assistantNo" id="doctor-personnel-select"
+                        th:disabled="${effectiveType != 'doctor'}">
+                    <option value="">请选择协助医生</option>
+                    <option th:each="doctor : ${doctors}"
+                            th:value="${doctor.doctorNo}"
+                            th:selected="${doctor.doctorNo == assistantNoValue}"
+                            th:text="${doctor.name + '（' + doctor.doctorNo + '）'}">
+                        赵敏（D004）
+                    </option>
+                </select>
+            </label>
+            <label class="form-field" th:if="${isCreate}" id="nurse-personnel-group"
+                   th:style="${effectiveType == 'nurse'} ? '' : 'display:none'">
+                <span class="form-field__label">协助护士 <em class="required">*</em></span>
+                <select class="form-field__input" name="assistantNo" id="nurse-personnel-select"
+                        th:disabled="${effectiveType != 'nurse'}">
+                    <option value="">请选择协助护士</option>
+                    <option th:each="nurse : ${nurses}"
+                            th:value="${nurse.nurseNo}"
+                            th:selected="${nurse.nurseNo == assistantNoValue}"
+                            th:text="${nurse.name + '（' + nurse.nurseNo + '）'}">
+                        周秀兰（N001）
+                    </option>
+                </select>
+            </label>
+            <label class="form-field" th:if="${!isCreate}">
+                <span class="form-field__label">协助人员</span>
+                <input class="form-field__input" type="text" readonly
+                       th:value="${assistantLabel}">
+                <p class="form-field__hint">协助人员不可更换。</p>
+            </label>
+
+            <!-- 协助角色 -->
+            <label class="form-field" th:if="${isCreate}" id="doctor-role-group"
+                   th:style="${effectiveType == 'doctor'} ? '' : 'display:none'">
+                <span class="form-field__label">协助角色 <em class="required">*</em></span>
+                <select class="form-field__input" name="role" id="doctor-role-select" required
+                        th:disabled="${effectiveType != 'doctor'}">
+                    <option value="">请选择角色</option>
+                    <option th:each="roleItem : ${doctorRoles}"
+                            th:value="${roleItem}"
+                            th:selected="${roleItem == assistance.role}"
+                            th:text="${roleItem}">第一助手</option>
+                </select>
+            </label>
+            <label class="form-field" th:if="${isCreate}" id="nurse-role-group"
+                   th:style="${effectiveType == 'nurse'} ? '' : 'display:none'">
+                <span class="form-field__label">协助角色 <em class="required">*</em></span>
+                <select class="form-field__input" name="role" id="nurse-role-select" required
+                        th:disabled="${effectiveType != 'nurse'}">
+                    <option value="">请选择角色</option>
+                    <option th:each="roleItem : ${nurseRoles}"
+                            th:value="${roleItem}"
+                            th:selected="${roleItem == assistance.role}"
+                            th:text="${roleItem}">器械护士</option>
+                </select>
+            </label>
+            <label class="form-field" th:if="${!isCreate}">
+                <span class="form-field__label">协助角色 <em class="required">*</em></span>
+                <select class="form-field__input" name="role" required>
+                    <option value="">请选择角色</option>
+                    <option th:each="roleItem : ${roleOptions}"
+                            th:value="${roleItem}"
+                            th:selected="${roleItem == assistance.role}"
+                            th:text="${roleItem}">第一助手</option>
+                </select>
+            </label>
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit"
+                        th:text="${isCreate} ? '确认新增' : '保存修改'">确认新增</button>
+                <a class="btn btn--ghost" th:href="@{/assistances}">返回列表</a>
+            </div>
+        </form>
+    </section>
+
+    <script th:if="${isCreate}">
+        function toggleAssistantType(type) {
+            var isDoctor = type === 'doctor';
+            var doctorPersonnel = document.getElementById('doctor-personnel-group');
+            var nursePersonnel = document.getElementById('nurse-personnel-group');
+            var doctorRole = document.getElementById('doctor-role-group');
+            var nurseRole = document.getElementById('nurse-role-group');
+
+            doctorPersonnel.style.display = isDoctor ? '' : 'none';
+            nursePersonnel.style.display = isDoctor ? 'none' : '';
+            doctorRole.style.display = isDoctor ? '' : 'none';
+            nurseRole.style.display = isDoctor ? 'none' : '';
+
+            document.getElementById('doctor-personnel-select').disabled = !isDoctor;
+            document.getElementById('nurse-personnel-select').disabled = isDoctor;
+            document.getElementById('doctor-role-select').disabled = !isDoctor;
+            document.getElementById('nurse-role-select').disabled = isDoctor;
+        }
+    </script>
+
+</div>
+</body>
+</html>

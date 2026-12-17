@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>医生管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">医生管理</h1>
+            <p class="page-head__desc">共 <span th:text="${#lists.size(doctors)}">0</span> 名医生</p>
+        </div>
+        <a class="btn btn--primary" th:if="${canManage}"
+           th:href="@{/doctors/manage/new}">新增医生</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>医生工号</th>
+                <th>姓名</th>
+                <th>职称</th>
+                <th class="data-table__actions" th:if="${canManage}">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="doctor : ${doctors}">
+                <td th:text="${doctor.doctorNo}">D001</td>
+                <td th:text="${doctor.name}">陈建国</td>
+                <td th:text="${doctor.title}">主任医师</td>
+                <td class="data-table__actions" th:if="${canManage}">
+                    <a class="btn btn--link"
+                       th:href="@{/doctors/manage/edit/{doctorNo}(doctorNo=${doctor.doctorNo})}">编辑</a>
+                    <form class="inline-form" method="post"
+                          th:action="@{/doctors/manage/delete/{doctorNo}(doctorNo=${doctor.doctorNo})}"
+                          onsubmit="return confirm('确认删除该医生吗？');">
+                        <button class="btn btn--link btn--danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(doctors)}">
+                <td colspan="4" class="empty-state">暂无医生数据</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</div>
+</body>
+</html>

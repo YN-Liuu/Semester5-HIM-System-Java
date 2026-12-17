@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 无权访问 - 医院信息管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="status-page">
+
+<div class="status-card">
+    <p class="status-card__code">403</p>
+    <h1 class="status-card__title">无权访问</h1>
+    <p class="status-card__desc">当前账号没有访问该页面的权限，如需开通请联系系统管理员。</p>
+    <a class="status-card__action" th:href="@{/}">返回首页</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>首页</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head">
+        <h1 class="page-head__title">医院信息管理系统</h1>
+        <p class="page-head__desc">欢迎使用医院信息管理系统，请从左侧菜单进入各功能模块。</p>
+    </section>
+
+    <section class="card">
+        <h2 class="card__title">系统建设状态</h2>
+        <ul class="status-list">
+            <li class="status-list__item is-done">数据库结构设计完成，共 11 张表</li>
+            <li class="status-list__item is-done">建库脚本与初始化数据已通过验证</li>
+            <li class="status-list__item is-done">Spring Boot 项目与基础配置已完成</li>
+            <li class="status-list__item is-done">实体、Mapper、Service 分层已建立</li>
+            <li class="status-list__item is-done">登录、退出与四种角色的权限管理已完成</li>
+            <li class="status-list__item is-done">公共页面布局与角色侧栏已完成</li>
+            <li class="status-list__item is-done">十一个业务模块的页面与接口已完成</li>
+        </ul>
+    </section>
+
+</div>
+</body>
+</html>

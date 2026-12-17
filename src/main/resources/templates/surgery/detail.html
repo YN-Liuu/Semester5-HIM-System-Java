@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="'手术记录 ' + ${surgery.surgeryNo}">手术详情</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title" th:text="${surgery.type}">阑尾切除术</h1>
+            <p class="page-head__desc">
+                手术编号 <span th:text="${surgery.surgeryNo}">S20261202001</span>
+                ·
+                <span th:text="${surgery.surgeryDate}">2026-12-02</span>
+                <span th:if="${surgery.startTime != null}"
+                      th:text="${#temporals.format(surgery.startTime, 'HH:mm')}">09:00</span>
+                <span class="text-muted" th:if="${surgery.startTime == null}">开始时间未填写</span>
+            </p>
+        </div>
+        <a class="btn btn--ghost" th:href="@{/surgeries}">返回列表</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card">
+        <table class="data-table">
+            <tbody>
+            <tr><th>手术编号</th><td th:text="${surgery.surgeryNo}">S20261202001</td></tr>
+            <tr><th>手术类型</th><td th:text="${surgery.type}">阑尾切除术</td></tr>
+            <tr><th>手术日期</th><td th:text="${surgery.surgeryDate}">2026-12-02</td></tr>
+            <tr>
+                <th>开始时间</th>
+                <td>
+                    <span th:if="${surgery.startTime != null}"
+                          th:text="${#temporals.format(surgery.startTime, 'HH:mm')}">09:00</span>
+                    <span class="text-muted" th:if="${surgery.startTime == null}">未填写（不参与时间冲突检查）</span>
+                </td>
+            </tr>
+            <tr><th>手术费用</th>
+                <td th:text="'￥' + ${#numbers.formatDecimal(surgery.cost, 1, 2)}">￥6,800.00</td></tr>
+            <tr>
+                <th>手术室</th>
+                <td>
+                    <span th:text="${surgery.roomNo}">OR01</span>
+                    <span class="text-muted"
+                          th:if="${operatingRoom != null and operatingRoom.type != null}"
+                          th:text="'（' + ${operatingRoom.type} + '）'">（普通手术室）</span>
+                </td>
+            </tr>
+            <tr>
+                <th>主刀医生</th>
+                <td>
+                    <span th:text="${surgeon != null}
+                                   ? ${surgeon.name + '（' + surgery.doctorNo + '）'}
+                                   : ${'未知医生（' + surgery.doctorNo + '）'}">
+                        王志强（D003）
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>患者住院号</th>
+                <td>
+                    <span th:text="${patient != null}
+                                   ? ${patient.name + '（' + surgery.admissionNo + '）'}
+                                   : ${surgery.admissionNo}">
+                        李明宇（ZY20261201001）
+                    </span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card card--flush">
+        <div style="padding:16px 24px 0">
+            <h2 class="page-head__title" style="font-size:16px">协助人员</h2>
+            <p class="page-head__desc">协助记录由手术协助管理模块维护，此处仅只读展示。</p>
+        </div>
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>协助编号</th>
+                <th>人员类型</th>
+                <th>人员</th>
+                <th>角色</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assist : ${assistances}">
+                <td th:text="${assist.assistanceNo}">AS001</td>
+                <td th:text="${assist.doctorNo != null} ? '医生' : '护士'">医生</td>
+                <td>
+                    <span th:if="${assist.doctorNo != null or assist.nurseNo != null}"
+                          th:text="${assistanceLabels[assist.assistanceNo]}">
+                        赵敏（D004）
+                    </span>
+                    <span class="text-muted"
+                          th:if="${assist.doctorNo == null and assist.nurseNo == null}">未知人员</span>
+                </td>
+                <td th:text="${assist.role}">第一助手</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(assistances)}">
+                <td colspan="4" class="empty-state">该手术暂无协助记录</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card" th:if="${canManage}">
+        <h2 class="page-head__title" style="font-size:16px;margin-bottom:12px">管理操作</h2>
+        <div class="form-actions">
+            <a class="btn btn--primary"
+               th:href="@{/surgeries/manage/edit/{no}(no=${surgery.surgeryNo})}">编辑手术</a>
+            <form method="post" th:action="@{/surgeries/manage/delete/{no}(no=${surgery.surgeryNo})}"
+                  onsubmit="return confirm('确认删除该手术记录吗？若存在协助记录将无法删除。');">
+                <button class="btn btn--danger" type="submit">删除手术</button>
+            </form>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

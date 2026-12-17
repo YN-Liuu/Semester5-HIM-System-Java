@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>诊断管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">诊断管理</h1>
+            <p class="page-head__desc">共 <span th:text="${#lists.size(diagnoses)}">0</span> 条诊断记录</p>
+        </div>
+        <a class="btn btn--primary" th:if="${canManage}"
+           th:href="@{/diagnoses/manage/new}">新增诊断</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card">
+        <form method="get" th:action="@{/diagnoses}"
+              style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+            <label class="form-field" style="margin-bottom:0;flex:1 1 220px;">
+                <span class="form-field__label">患者住院号</span>
+                <input class="form-field__input" type="text" name="admissionNo"
+                       th:value="${admissionNoFilter}" placeholder="输入住院号精确筛选">
+            </label>
+            <label class="form-field" style="margin-bottom:0;flex:1 1 220px;">
+                <span class="form-field__label">医生工号</span>
+                <input class="form-field__input" type="text" name="doctorNo"
+                       th:value="${doctorNoFilter}" placeholder="输入医生工号精确筛选">
+            </label>
+            <button class="btn btn--primary" type="submit" style="flex:0 0 auto;">筛选</button>
+            <a class="btn btn--ghost" th:href="@{/diagnoses}" style="flex:0 0 auto;">重置</a>
+        </form>
+        <p class="form-field__hint" style="margin-top:12px">
+            医生只能查看本人开具的诊断记录；患者住院号、医生工号筛选不会扩大可见范围。
+        </p>
+    </section>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>诊断编号</th>
+                <th>科别</th>
+                <th>诊断结论</th>
+                <th>开具时间</th>
+                <th>患者</th>
+                <th>医生</th>
+                <th class="data-table__actions">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="diagnosis : ${diagnoses}">
+                <td th:text="${diagnosis.diagnosisNo}">DG20261201001</td>
+                <td th:text="${diagnosis.department}">普外科</td>
+                <td th:title="${diagnosis.diagnosisText}"
+                    th:text="${#strings.abbreviate(diagnosis.diagnosisText, 40)}">
+                    急性阑尾炎，建议限期手术治疗。
+                </td>
+                <td th:text="${#temporals.format(diagnosis.diagnosisDate, 'yyyy-MM-dd HH:mm')}">
+                    2026-12-01 10:30
+                </td>
+                <td>
+                    <span th:if="${patientLabels[diagnosis.admissionNo] != null}"
+                          th:text="${patientLabels[diagnosis.admissionNo]}">
+                        李明宇（ZY20261201001，在院）
+                    </span>
+                    <span class="text-muted" th:if="${patientLabels[diagnosis.admissionNo] == null}"
+                          th:text="${'未知患者（' + diagnosis.admissionNo + '）'}">
+                        未知患者
+                    </span>
+                </td>
+                <td>
+                    <span th:if="${doctorLabels[diagnosis.doctorNo] != null}"
+                          th:text="${doctorLabels[diagnosis.doctorNo]}">
+                        王志强（D003）
+                    </span>
+                    <span class="text-muted" th:if="${doctorLabels[diagnosis.doctorNo] == null}"
+                          th:text="${'未知医生（' + diagnosis.doctorNo + '）'}">
+                        未知医生
+                    </span>
+                </td>
+                <td class="data-table__actions">
+                    <a class="btn btn--link"
+                       th:href="@{/diagnoses/{no}(no=${diagnosis.diagnosisNo})}">详情</a>
+                    <a class="btn btn--link" th:if="${canManage}"
+                       th:href="@{/diagnoses/manage/edit/{no}(no=${diagnosis.diagnosisNo})}">编辑</a>
+                    <form class="inline-form diagnosis-delete-form" method="post"
+                          th:if="${canManage}"
+                          th:action="@{/diagnoses/manage/delete/{no}(no=${diagnosis.diagnosisNo})}"
+                          th:attr="data-diagnosis-no=${diagnosis.diagnosisNo},
+                                   data-summary=${diagnosis.department + '：'
+                                                 + #strings.abbreviate(diagnosis.diagnosisText, 20)}">
+                        <button class="btn btn--link btn--danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(diagnoses)}">
+                <td colspan="7" class="empty-state">暂无符合条件的诊断记录</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <script th:if="${canManage}">
+        document.querySelectorAll('.diagnosis-delete-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                var no = form.getAttribute('data-diagnosis-no');
+                var summary = form.getAttribute('data-summary');
+                if (!window.confirm('确认删除诊断记录 ' + no + '（' + summary + '）吗？此操作不可恢复。')) {
+                    event.preventDefault();
+                }
+            });
+        });
+    </script>
+
+</div>
+</body>
+</html>

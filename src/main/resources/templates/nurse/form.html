@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${nurseMode == 'create'} ? '新增护士' : '编辑护士'">护士</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head">
+        <h1 class="page-head__title"
+            th:text="${nurseMode == 'create'} ? '新增护士' : '编辑护士'">新增护士</h1>
+        <p class="page-head__desc">
+            <span th:if="${nurseMode == 'create'}">填写护士工号、姓名、职称与固定手术室，工号不可重复。</span>
+            <span th:if="${nurseMode == 'edit'}">护士工号不可修改，可调整姓名、职称与固定手术室。</span>
+        </p>
+    </section>
+
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card form-card">
+        <form th:action="${nurseMode == 'create'} ? @{/nurses/manage/save} : @{/nurses/manage/edit}"
+              method="post">
+
+            <label class="form-field">
+                <span class="form-field__label">护士工号 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="nurseNo" maxlength="20" required
+                       th:value="${nurse.nurseNo}"
+                       th:readonly="${nurseMode == 'edit'}">
+                <p class="form-field__hint" th:if="${nurseMode == 'edit'}">主键不可修改</p>
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">姓名 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="name" maxlength="50" required
+                       placeholder="请输入护士姓名" th:value="${nurse.name}">
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">职称 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="title" maxlength="30" required
+                       placeholder="例如：主任护师、主管护师、护师、护士" th:value="${nurse.title}">
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">固定手术室</span>
+                <select class="form-field__input" name="roomNo">
+                    <option value="" th:selected="${nurse.roomNo == null}">未分配</option>
+                    <option th:each="room : ${rooms}"
+                            th:value="${room.roomNo}"
+                            th:selected="${nurse.roomNo != null and nurse.roomNo == room.roomNo}"
+                            th:text="${room.type != null and !room.type.isBlank()} ? ${room.roomNo + ' · ' + room.type} : ${room.roomNo}">
+                        OR01 · 普通手术室
+                    </option>
+                </select>
+                <p class="form-field__hint">固定归属手术室，不代表护士只能参与该手术室的手术。</p>
+                <p class="form-field__hint text-muted" th:if="${#lists.isEmpty(rooms)}">
+                    当前没有可分配的手术室，可先在手术室管理中新增。
+                </p>
+            </label>
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit"
+                        th:text="${nurseMode == 'create'} ? '保存' : '保存修改'">保存</button>
+                <a class="btn btn--ghost" th:href="@{/nurses}">返回列表</a>
+            </div>
+        </form>
+    </section>
+
+</div>
+</body>
+</html>

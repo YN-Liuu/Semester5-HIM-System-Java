@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="'处方明细 #' + ${prescription.id}">处方明细</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">处方明细详情</h1>
+            <p class="page-head__desc">
+                明细 ID <span th:text="${prescription.id}">1</span> ·
+                处方编号 <span th:text="${prescription.prescriptionNo}">RX20261201001</span>
+            </p>
+        </div>
+        <a class="btn btn--ghost" th:href="@{/prescriptions}">返回列表</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card">
+        <table class="data-table">
+            <tbody>
+            <tr>
+                <th>明细 ID</th>
+                <td th:text="${prescription.id}">1</td>
+            </tr>
+            <tr>
+                <th>处方编号</th>
+                <td th:text="${prescription.prescriptionNo}">RX20261201001</td>
+            </tr>
+            <tr>
+                <th>药品名称</th>
+                <td th:text="${prescription.drugName}">头孢呋辛酯片</td>
+            </tr>
+            <tr>
+                <th>规格</th>
+                <td>
+                    <span th:if="${prescription.spec != null and !prescription.spec.isEmpty()}"
+                          th:text="${prescription.spec}">0.25g×12片/盒</span>
+                    <span class="text-muted"
+                          th:if="${prescription.spec == null or prescription.spec.isEmpty()}">无规格</span>
+                </td>
+            </tr>
+            <tr>
+                <th>数量</th>
+                <td th:text="${prescription.quantity}">2</td>
+            </tr>
+            <tr>
+                <th>金额</th>
+                <td th:text="'￥' + ${#numbers.formatDecimal(prescription.cost, 1, 2)}">￥56.00</td>
+            </tr>
+            <tr>
+                <th>患者</th>
+                <td>
+                    <span th:if="${patient != null}"
+                          th:text="${patient.name + '（' + prescription.admissionNo + '）'}">
+                        李明宇（ZY20261201001）
+                    </span>
+                    <span class="text-muted" th:if="${patient == null}"
+                          th:text="${'未知患者（' + prescription.admissionNo + '）'}">未知患者</span>
+                </td>
+            </tr>
+            <tr>
+                <th>住院号</th>
+                <td th:text="${prescription.admissionNo}">ZY20261201001</td>
+            </tr>
+            <tr>
+                <th>患者状态</th>
+                <td>
+                    <span th:if="${patient != null}"
+                          th:text="${patient.dischargeDate == null} ? '在院' : '已出院'">在院</span>
+                    <span class="text-muted" th:if="${patient == null}">未知</span>
+                </td>
+            </tr>
+            <tr>
+                <th>入院日期</th>
+                <td>
+                    <span th:if="${patient != null}" th:text="${patient.admissionDate}">2026-12-01</span>
+                    <span class="text-muted" th:if="${patient == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>出院日期</th>
+                <td>
+                    <span th:if="${patient != null and patient.dischargeDate != null}"
+                          th:text="${patient.dischargeDate}">2026-12-06</span>
+                    <span class="text-muted" th:if="${patient != null and patient.dischargeDate == null}">
+                        尚未出院
+                    </span>
+                    <span class="text-muted" th:if="${patient == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>开方医生</th>
+                <td>
+                    <span th:if="${doctor != null}"
+                          th:text="${doctor.name + '（' + prescription.doctorNo + '）'}">
+                        王志强（D003）
+                    </span>
+                    <span th:if="${doctor != null and doctor.title != null}"
+                          th:text="${' · ' + doctor.title}"> · 主治医师</span>
+                    <span class="text-muted" th:if="${doctor == null}"
+                          th:text="${'未知医生（' + prescription.doctorNo + '）'}">未知医生</span>
+                </td>
+            </tr>
+            <tr>
+                <th>开方时间</th>
+                <td>
+                    <span th:if="${prescription.createdAt != null}"
+                          th:text="${#temporals.format(prescription.createdAt, 'yyyy-MM-dd HH:mm:ss')}">
+                        2026-12-01 11:00:00
+                    </span>
+                    <span class="text-muted" th:if="${prescription.createdAt == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>更新时间</th>
+                <td>
+                    <span th:if="${prescription.updatedAt != null}"
+                          th:text="${#temporals.format(prescription.updatedAt, 'yyyy-MM-dd HH:mm:ss')}">
+                        2026-12-01 11:00:00
+                    </span>
+                    <span class="text-muted" th:if="${prescription.updatedAt == null}">—</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card" th:if="${canManage}">
+        <div class="form-actions">
+            <a class="btn btn--primary"
+               th:href="@{/prescriptions/manage/{id}/edit(id=${prescription.id})}">编辑明细</a>
+            <a class="btn btn--ghost" th:href="@{/prescriptions/manage/create}">新增处方明细</a>
+            <form method="post" class="prescription-delete-form"
+                  th:action="@{/prescriptions/manage/{id}/delete(id=${prescription.id})}"
+                  th:attr="data-line-id=${prescription.id},
+                           data-summary=${prescription.prescriptionNo + ' / ' + prescription.drugName}">
+                <button class="btn btn--danger" type="submit">删除该条明细</button>
+            </form>
+        </div>
+    </section>
+
+    <script th:if="${canManage}">
+        document.querySelectorAll('.prescription-delete-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                var id = form.getAttribute('data-line-id');
+                var summary = form.getAttribute('data-summary');
+                if (!window.confirm('确认删除处方明细 #' + id + '（' + summary + '）吗？'
+                        + '此操作只删除该条药品明细，不可恢复。')) {
+                    event.preventDefault();
+                }
+            });
+        });
+    </script>
+
+</div>
+</body>
+</html>

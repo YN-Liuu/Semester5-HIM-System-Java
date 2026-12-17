@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>收费管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title">收费管理</h1>
+            <p class="page-head__desc">
+                当前筛选结果 <strong th:text="${count}">0</strong> 条，金额合计
+                <strong th:text="'￥' + ${#numbers.formatDecimal(totalAmount, 1, 2)}">￥0.00</strong>
+            </p>
+        </div>
+        <a class="btn btn--primary" th:href="@{/receipts/manage/create}">新增收费</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">筛选条件有误</div>
+
+    <section class="card">
+        <form method="get" th:action="@{/receipts}"
+              style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+            <label class="form-field" style="margin-bottom:0;flex:1 1 200px;">
+                <span class="form-field__label">患者住院号</span>
+                <input class="form-field__input" type="text" name="admissionNo"
+                       th:value="${admissionNoFilter}" placeholder="输入住院号精确筛选">
+            </label>
+            <label class="form-field" style="margin-bottom:0;flex:1 1 180px;">
+                <span class="form-field__label">收款开始日期</span>
+                <input class="form-field__input" type="date" name="startDate"
+                       th:value="${startDateFilter}">
+            </label>
+            <label class="form-field" style="margin-bottom:0;flex:1 1 180px;">
+                <span class="form-field__label">收款结束日期</span>
+                <input class="form-field__input" type="date" name="endDate"
+                       th:value="${endDateFilter}">
+            </label>
+            <button class="btn btn--primary" type="submit" style="flex:0 0 auto;">筛选</button>
+            <a class="btn btn--ghost" th:href="@{/receipts}" style="flex:0 0 auto;">重置</a>
+        </form>
+        <p class="form-field__hint" style="margin-top:12px">
+            住院号与日期条件同时生效；开始、结束日期均包含当天。
+        </p>
+    </section>
+
+    <section class="card card--flush">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>收据编号</th>
+                <th>收费项目</th>
+                <th>金额</th>
+                <th>收款员</th>
+                <th>收款日期</th>
+                <th>患者</th>
+                <th>住院号</th>
+                <th>状态</th>
+                <th class="data-table__actions">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="receipt : ${receipts}"
+                th:with="patient=${patientMap[receipt.admissionNo]}">
+                <td th:text="${receipt.receiptNo}">R20261201001</td>
+                <td th:text="${receipt.item}">住院预交金</td>
+                <td th:text="'￥' + ${#numbers.formatDecimal(receipt.amount, 1, 2)}">￥5000.00</td>
+                <td th:text="${receipt.cashier}">admin</td>
+                <td th:text="${#temporals.format(receipt.payDate, 'yyyy-MM-dd')}">2026-12-01</td>
+                <td>
+                    <span th:if="${patient != null}" th:text="${patient.name}">李明宇</span>
+                    <span class="text-muted" th:if="${patient == null}">未知患者</span>
+                </td>
+                <td th:text="${receipt.admissionNo}">ZY20261201001</td>
+                <td>
+                    <span th:if="${patient != null}"
+                          th:text="${patient.dischargeDate == null ? '在院' : '已出院'}">在院</span>
+                    <span class="text-muted" th:if="${patient == null}">未知</span>
+                </td>
+                <td class="data-table__actions">
+                    <a class="btn btn--link"
+                       th:href="@{/receipts/{no}(no=${receipt.receiptNo})}">详情</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(receipts)}">
+                <td colspan="9" class="empty-state">暂无符合条件的收费记录</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</div>
+</body>
+</html>

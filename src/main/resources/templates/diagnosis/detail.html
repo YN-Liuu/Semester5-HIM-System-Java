@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="'诊断记录 ' + ${diagnosis.diagnosisNo}">诊断详情</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title" th:text="${diagnosis.department}">普外科</h1>
+            <p class="page-head__desc">
+                诊断编号 <span th:text="${diagnosis.diagnosisNo}">DG20261201001</span>
+            </p>
+        </div>
+        <a class="btn btn--ghost" th:href="@{/diagnoses}">返回列表</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card">
+        <table class="data-table">
+            <tbody>
+            <tr>
+                <th>诊断编号</th>
+                <td th:text="${diagnosis.diagnosisNo}">DG20261201001</td>
+            </tr>
+            <tr>
+                <th>科别</th>
+                <td th:text="${diagnosis.department}">普外科</td>
+            </tr>
+            <tr>
+                <th>诊断结论</th>
+                <td style="white-space:pre-wrap" th:text="${diagnosis.diagnosisText}">
+                    急性阑尾炎，建议限期手术治疗。
+                </td>
+            </tr>
+            <tr>
+                <th>开具时间</th>
+                <td th:text="${#temporals.format(diagnosis.diagnosisDate, 'yyyy-MM-dd HH:mm')}">
+                    2026-12-01 10:30
+                </td>
+            </tr>
+            <tr>
+                <th>出具医生</th>
+                <td>
+                    <span th:if="${doctor != null}"
+                          th:text="${doctor.name + '（' + diagnosis.doctorNo + '）'}">
+                        王志强（D003）
+                    </span>
+                    <span th:if="${doctor != null and doctor.title != null}"
+                          th:text="${' · ' + doctor.title}">
+                         · 主治医师
+                    </span>
+                    <span class="text-muted" th:if="${doctor == null}"
+                          th:text="${'未知医生（' + diagnosis.doctorNo + '）'}">
+                        未知医生
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>患者</th>
+                <td>
+                    <span th:if="${patient != null}"
+                          th:text="${patient.name + '（' + diagnosis.admissionNo + '）'}">
+                        李明宇（ZY20261201001）
+                    </span>
+                    <span class="text-muted" th:if="${patient == null}"
+                          th:text="${'未知患者（' + diagnosis.admissionNo + '）'}">
+                        未知患者
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>患者状态</th>
+                <td>
+                    <span th:if="${patient != null}"
+                          th:text="${patient.dischargeDate == null} ? '在院' : '已出院'">在院</span>
+                    <span class="text-muted" th:if="${patient == null}">未知</span>
+                </td>
+            </tr>
+            <tr>
+                <th>入院日期</th>
+                <td>
+                    <span th:if="${patient != null}" th:text="${patient.admissionDate}">2026-12-01</span>
+                    <span class="text-muted" th:if="${patient == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>出院日期</th>
+                <td>
+                    <span th:if="${patient != null and patient.dischargeDate != null}"
+                          th:text="${patient.dischargeDate}">2026-12-06</span>
+                    <span class="text-muted" th:if="${patient != null and patient.dischargeDate == null}">
+                        尚未出院
+                    </span>
+                    <span class="text-muted" th:if="${patient == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>创建时间</th>
+                <td>
+                    <span th:if="${diagnosis.createdAt != null}"
+                          th:text="${#temporals.format(diagnosis.createdAt, 'yyyy-MM-dd HH:mm:ss')}">
+                        2026-12-01 10:30:00
+                    </span>
+                    <span class="text-muted" th:if="${diagnosis.createdAt == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>更新时间</th>
+                <td>
+                    <span th:if="${diagnosis.updatedAt != null}"
+                          th:text="${#temporals.format(diagnosis.updatedAt, 'yyyy-MM-dd HH:mm:ss')}">
+                        2026-12-01 10:30:00
+                    </span>
+                    <span class="text-muted" th:if="${diagnosis.updatedAt == null}">—</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card" th:if="${canManage}">
+        <div class="form-actions">
+            <a class="btn btn--primary"
+               th:href="@{/diagnoses/manage/edit/{no}(no=${diagnosis.diagnosisNo})}">编辑诊断</a>
+            <a class="btn btn--ghost" th:href="@{/diagnoses/manage/new}">新增诊断</a>
+            <form method="post" class="diagnosis-delete-form"
+                  th:action="@{/diagnoses/manage/delete/{no}(no=${diagnosis.diagnosisNo})}"
+                  th:attr="data-diagnosis-no=${diagnosis.diagnosisNo},
+                           data-summary=${diagnosis.department + '：'
+                                         + #strings.abbreviate(diagnosis.diagnosisText, 20)}">
+                <button class="btn btn--danger" type="submit">删除诊断</button>
+            </form>
+        </div>
+    </section>
+
+    <script th:if="${canManage}">
+        document.querySelectorAll('.diagnosis-delete-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                var no = form.getAttribute('data-diagnosis-no');
+                var summary = form.getAttribute('data-summary');
+                if (!window.confirm('确认删除诊断记录 ' + no + '（' + summary + '）吗？此操作不可恢复。')) {
+                    event.preventDefault();
+                }
+            });
+        });
+    </script>
+
+</div>
+</body>
+</html>

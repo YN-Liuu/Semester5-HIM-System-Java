@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${roomMode == 'create'} ? '新增手术室' : '编辑手术室'">手术室</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head">
+        <h1 class="page-head__title"
+            th:text="${roomMode == 'create'} ? '新增手术室' : '编辑手术室'">新增手术室</h1>
+        <p class="page-head__desc">
+            <span th:if="${roomMode == 'create'}">填写手术室编号与类型，编号不可重复。</span>
+            <span th:if="${roomMode == 'edit'}">手术室编号不可修改，仅可调整类型。</span>
+        </p>
+    </section>
+
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card form-card">
+        <form th:action="${roomMode == 'create'} ? @{/operating-rooms/manage/save} : @{/operating-rooms/manage/edit}"
+              method="post">
+
+            <label class="form-field">
+                <span class="form-field__label">手术室编号 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="roomNo" maxlength="20" required
+                       th:value="${room.roomNo}"
+                       th:readonly="${roomMode == 'edit'}">
+                <p class="form-field__hint" th:if="${roomMode == 'edit'}">主键不可修改</p>
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">手术室类型</span>
+                <input class="form-field__input" type="text" name="type" maxlength="30"
+                       placeholder="可不填写" th:value="${room.type}">
+                <p class="form-field__hint">例如：普通手术室、无菌手术室，最多 30 个字符</p>
+            </label>
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">保存</button>
+                <a class="btn btn--ghost" th:href="@{/operating-rooms}">返回列表</a>
+            </div>
+        </form>
+    </section>
+
+</div>
+</body>
+</html>

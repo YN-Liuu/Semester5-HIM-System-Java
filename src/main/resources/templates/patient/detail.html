@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="'住院记录 ' + ${patient.admissionNo}">住院详情</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head page-head--row">
+        <div>
+            <h1 class="page-head__title" th:text="${patient.name}">李明宇</h1>
+            <p class="page-head__desc">
+                住院号 <span th:text="${patient.admissionNo}">ZY20261201001</span>
+                ·
+                <span th:if="${patient.dischargeDate == null}">在院</span>
+                <span th:if="${patient.dischargeDate != null}">已出院</span>
+            </p>
+        </div>
+        <a class="btn btn--ghost" th:href="@{/patients}">返回列表</a>
+    </section>
+
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">操作失败</div>
+
+    <section class="card">
+        <table class="data-table">
+            <tbody>
+            <tr><th>住院号</th><td th:text="${patient.admissionNo}">ZY20261201001</td></tr>
+            <tr><th>姓名</th><td th:text="${patient.name}">李明宇</td></tr>
+            <tr><th>性别</th><td th:text="${patient.gender == 'M'} ? '男' : '女'">男</td></tr>
+            <tr>
+                <th>家庭地址</th>
+                <td>
+                    <span th:if="${patient.address != null}" th:text="${patient.address}">广州市</span>
+                    <span class="text-muted" th:if="${patient.address == null}">未填写</span>
+                </td>
+            </tr>
+            <tr>
+                <th>病房（快照）</th>
+                <td>
+                    <span th:if="${patient.wardNo != null}" th:text="${patient.wardNo}">301</span>
+                    <span class="text-muted" th:if="${patient.wardNo == null}">—</span>
+                </td>
+            </tr>
+            <tr>
+                <th>床位</th>
+                <td>
+                    <span th:if="${patient.bedId != null}" th:text="${patient.bedId}">301-1</span>
+                    <span class="text-muted" th:if="${patient.bedId == null}">暂未分床</span>
+                </td>
+            </tr>
+            <tr><th>入院日期</th><td th:text="${patient.admissionDate}">2026-12-01</td></tr>
+            <tr>
+                <th>出院日期</th>
+                <td>
+                    <span th:if="${patient.dischargeDate != null}" th:text="${patient.dischargeDate}">2026-12-06</span>
+                    <span class="text-muted" th:if="${patient.dischargeDate == null}">尚未出院</span>
+                </td>
+            </tr>
+            <tr>
+                <th>当前状态</th>
+                <td>
+                    <span th:if="${patient.dischargeDate == null and patient.bedId == null}">在院 · 待分床</span>
+                    <span th:if="${patient.dischargeDate == null and patient.bedId != null}">在院 · 已分床</span>
+                    <span th:if="${patient.dischargeDate != null}">已出院（床位信息仅作历史追溯）</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card" id="bed-actions" th:if="${canManage and patient.dischargeDate == null}">
+        <h2 class="page-head__title" style="font-size:16px;margin-bottom:12px">床位与出院办理</h2>
+
+        <form class="form-card" th:if="${patient.bedId == null}" method="post"
+              th:action="@{/patients/manage/assign-bed}">
+            <input type="hidden" name="admissionNo" th:value="${patient.admissionNo}">
+            <label class="form-field">
+                <span class="form-field__label">分配床位</span>
+                <select class="form-field__input" name="bedId" required>
+                    <option th:each="bed : ${vacantBeds}"
+                            th:value="${bed.bedId}"
+                            th:text="${bed.wardNo + ' 病区 · ' + bed.bedNo + ' 床（' + bed.bedId + '）'}">
+                        301 病区 · 1 床（301-1）
+                    </option>
+                </select>
+            </label>
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">确认分床</button>
+            </div>
+        </form>
+
+        <form class="form-card" th:if="${patient.bedId != null}" method="post"
+              th:action="@{/patients/manage/transfer}">
+            <input type="hidden" name="admissionNo" th:value="${patient.admissionNo}">
+            <label class="form-field">
+                <span class="form-field__label">转入床位</span>
+                <select class="form-field__input" name="newBedId" required>
+                    <option th:each="bed : ${vacantBeds}"
+                            th:if="${bed.bedId != patient.bedId}"
+                            th:value="${bed.bedId}"
+                            th:text="${bed.wardNo + ' 病区 · ' + bed.bedNo + ' 床（' + bed.bedId + '）'}">
+                        302 病区 · 2 床（302-2）
+                    </option>
+                </select>
+                <p class="form-field__hint">当前床位 <span th:text="${patient.bedId}">301-1</span> 不在可选范围内。</p>
+            </label>
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">确认转床</button>
+            </div>
+        </form>
+
+        <form class="form-card" th:if="${patient.bedId != null}" method="post"
+              th:action="@{/patients/manage/discharge}">
+            <input type="hidden" name="admissionNo" th:value="${patient.admissionNo}">
+            <label class="form-field">
+                <span class="form-field__label">出院日期 <em class="required">*</em></span>
+                <input class="form-field__input" type="date" name="dischargeDate" required>
+                <p class="form-field__hint">出院后床位将被释放，床位与病房信息保留为历史记录。</p>
+            </label>
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit"
+                        onclick="return confirm('确认办理出院吗？出院后无法撤销。');">办理出院</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card" th:if="${canManage and patient.dischargeDate != null}">
+        <p class="page-head__desc">该记录已出院，床位与病房信息仅供历史追溯，不可再分床、转床或重复出院。</p>
+        <form method="post" th:action="@{/patients/manage/delete/{no}(no=${patient.admissionNo})}"
+              onsubmit="return confirm('删除后不可恢复，且该住院号可能被后续记录复用。确认删除该住院记录吗？');">
+            <button class="btn btn--danger" type="submit">删除住院记录</button>
+        </form>
+    </section>
+
+</div>
+</body>
+</html>

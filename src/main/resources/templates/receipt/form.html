@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>新增收费</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <section class="page-head">
+        <h1 class="page-head__title">新增收费</h1>
+        <p class="page-head__desc">
+            收款员由当前登录用户自动填充，收据编号由管理员手工填写。
+        </p>
+    </section>
+
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">保存失败</div>
+
+    <section class="card form-card">
+        <form th:action="@{/receipts/manage}" method="post">
+
+            <label class="form-field">
+                <span class="form-field__label">收据编号 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="receiptNo" maxlength="20" required
+                       placeholder="例如 R20261217001"
+                       th:value="${receipt.receiptNo}">
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">收费项目 <em class="required">*</em></span>
+                <input class="form-field__input" type="text" name="item" maxlength="100" required
+                       placeholder="例如：住院预交金、手术费、药品费"
+                       th:value="${receipt.item}">
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">金额 <em class="required">*</em></span>
+                <input class="form-field__input" type="number" name="amount" step="0.01" min="0" required
+                       placeholder="0.00"
+                       th:value="${amountValue}">
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">患者 <em class="required">*</em></span>
+                <select class="form-field__input" name="admissionNo" required>
+                    <option value="">请选择患者住院记录</option>
+                    <option th:each="patient : ${patients}"
+                            th:value="${patient.admissionNo}"
+                            th:selected="${receipt.admissionNo != null and receipt.admissionNo == patient.admissionNo}"
+                            th:text="${patient.name + '（' + patient.admissionNo + '，'
+                                      + (patient.dischargeDate == null ? '在院' : '已出院') + '）'}">
+                    </option>
+                </select>
+            </label>
+
+            <label class="form-field">
+                <span class="form-field__label">收费日期 <em class="required">*</em></span>
+                <input class="form-field__input" type="date" name="payDate" required
+                       th:value="${payDateValue}">
+                <p class="form-field__hint">按实际收费日期填写，不限制必须在住院期间内。</p>
+            </label>
+
+            <div class="form-field">
+                <span class="form-field__label">收款员</span>
+                <input class="form-field__input" type="text" readonly
+                       th:value="${cashierUsername}">
+                <p class="form-field__hint">收款员取自当前登录用户，不可修改。</p>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">确认新增</button>
+                <a class="btn btn--ghost" th:href="@{/receipts}">返回收费列表</a>
+            </div>
+        </form>
+    </section>
+
+</div>
+</body>
+</html>
